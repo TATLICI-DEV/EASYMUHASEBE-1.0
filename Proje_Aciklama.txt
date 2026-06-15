@@ -1,0 +1,207 @@
+PROJE ADI: Akilli Fatura Muhaseblestirime Sistemi
+
+Kocaeli Universitesi - Siyasal Bilgiler Fakultesi - Iktisat Bolumu
+2025-2026 Donemi - Iktisatta Bilgisayar Uygulamalari Dersi - Final Projesi
+
+==========================================================
+PROJE TANIMI
+==========================================================
+
+Bu uygulama, muhasebe sureclerini dijitallestirmek amaciyla gelistirilmis bir web uygulamasidir.
+Kullanicilar PDF formatindaki faturalarini sisteme yukler. Uygulama bu faturalari analiz ederek
+fatura tarihi, fatura numarasi, firma adi, VKN/TCKN, matrah, KDV tutari ve genel toplami
+otomatik olarak cikarir.
+
+Cikan veriler kullanici tarafindan dogrulandiktan sonra tek tikla muhasebeleştirilir.
+Yevmiye fisleri hem PDF hem Excel olarak disari aktarilabilir.
+
+Hedef kullanici kitlesi:
+- Kucuk ve orta olcekli isletmelerin muhasebe sorumlulari
+- Muhasebe egitimi alan ogrenciler
+- Fatura yogunlugunu azaltmak isteyen serbest muhasebeciler
+
+==========================================================
+PROJE KAPSAMI
+==========================================================
+
+Kapsam dahili:
+- PDF fatura yukleme ve otomatik veri cikarimi
+- Muhasebe hesabi onerisi (yapay zeka destekli)
+- Toplu yevmiye fisi olusturma (PDF ve Excel)
+- Gecmis islemleri goruntuleme ve silme
+- Yapay zeka kurallarini ozellestirme
+- SQLite veritabani ile veri saklama
+
+Kapsam disi:
+- Resmi e-fatura entegrasyonu (GIB API)
+- Coklu kullanici / kimlik dogrulama sistemi
+- Bulut tabanli depolama
+- Mobil uygulama
+
+==========================================================
+KULLANICI SENARYOLARI VE FONKSIYONEL GEREKSINIMLER
+==========================================================
+
+1. Kullanici Girisi (Login)
+   - Uygulama acildiginda kullaniciyi glassmorphism tasarimli bir giris ekrani karsilar.
+   - Kullanici adi ve sifre ile sisteme giris yapilir.
+   - Giris basarili oldugunda backend tarafindan bir oturum tokeni uretilir.
+   - Token SessionStorage'da saklanir; sayfa yenilendiginde tekrar giris sorulmaz.
+   - Tum API endpointleri token dogrulamasi ile korunur (Bearer Token).
+   - Cikis Yap butonu ile oturum sonlandirilir ve login ekranina donulur.
+
+2. Fatura Yukleme
+   - Kullanici PDF faturasini surukle-birak veya dosya sec ile yukler.
+   - Sistem PDF icerigini analiz ederek fatura verilerini otomatik doldurur.
+
+3. Veri Dogrulama ve Duzenleme
+   - Kullanici otomatik cikarilan verileri (tarih, firma adi, matrah, KDV vb.) gozden gecirir.
+   - Yanlis veriler elle duzeltilibilir.
+   - Muhasebe hesaplari (Gider, KDV, Satici hesabi) onerilir; kullanici onaylar veya degistirir.
+
+4. Muhasebellestirme
+   - Kullanici Muhasebellestir butonuna basar.
+   - Veri veritabanina kaydedilir.
+   - Birden fazla fatura secilerek toplu islem yapilabilir.
+
+5. Rapor Ciktisi
+   - Secili faturalar icin PDF yevmiye fisi ve Excel tablosu olusturulur.
+   - Olusturulan dosyalar indirilebilir.
+
+6. Yapay Zeka Kurallari
+   - Kullanici firma-hesap eslestirme kurallarini ozelllestirebilir.
+   - Kurallar settings.json dosyasinda saklanir.
+
+==========================================================
+SISTEM MIMARISI, TEKNOLOJILER VE ARACLAR
+==========================================================
+
+Backend:
+- Python 3.x        : Ana programlama dili
+- FastAPI           : REST API frameworku
+- Uvicorn           : ASGI web sunucusu
+- SQLAlchemy        : ORM - veritabani islemleri
+- SQLite            : Gomulu veritabani (invoices.db)
+- pdfplumber        : PDF metin cikarimi
+- ReportLab         : PDF rapor olusturma
+- openpyxl          : Excel rapor olusturma
+
+Frontend:
+- HTML5             : Sayfa yapisi
+- CSS3              : Glassmorphism tabanli modern arayuz
+- Vanilla JavaScript: API cagrilari ve dinamik arayuz
+- Google Fonts      : Tipografi (Inter fontu)
+
+Yapay Zeka / Veri Cikarim Katmani:
+- Regex             : Fatura no, VKN, tarih, tutar tespiti
+- Heuristik Skorlama: Firma adi ve tarih yakinsamasi
+- Matematiksel Hesap: Eksik KDV/matrah degerlerinin turetilmesi
+- Akilli Hesap Atama: Firma adina gore muhasebe hesabi onerisi
+
+==========================================================
+IS AKISI (WORKFLOW)
+==========================================================
+
+1. Kullanici giris ekraninda kullanici adi ve sifresini girer.
+2. Backend SHA-256 hash ile dogrulama yapar ve token uretir.
+3. Kullanici PDF faturasini sisteme yukler.
+4. Backend pdfplumber ile PDF metnini cikarir.
+5. Heuristik + Regex motoru veri alanlari tespit eder.
+   (Tarih, Fatura No, VKN, Firma Adi, Matrah, KDV, Toplam)
+6. Eksik alanlar matematiksel olarak hesaplanir.
+7. Akilli kural motoru muhasebe hesabini onerir. (770, 191, 320 vb.)
+8. Kullanici verileri dogrular veya duzenler.
+9. Muhasebellestir butonuna basilir, SQLite veritabanina kaydedilir.
+10. Toplu secimle PDF ve Excel yevmiye fisi olusturulur.
+11. Kullanici raporu indirir.
+
+==========================================================
+PROJE DOSYA YAPISI
+==========================================================
+
+main.py             : FastAPI uygulama ve tum API endpointleri
+run.py              : Uygulama baslatici (tarayici + sunucu)
+models.py           : Veritabani modeli (Invoice tablosu)
+database.py         : Veritabani baglantisi
+pdf_parser.py       : PDF veri cikarim motoru (AI/Heuristik)
+pdf_generator.py    : Tekil PDF yevmiye fisi olusturucu
+report_generator.py : Toplu PDF ve Excel rapor olusturucu
+requirements.txt    : Python bagimliliklar
+settings.json       : Yapay zeka firma-hesap kurallari
+invoices.db         : SQLite veritabani
+
+static/
+  index.html        : Ana web arayuzu
+  style.css         : CSS stilleri
+  app.js            : Frontend JavaScript mantigi
+
+uploads/            : Yuklenen PDF faturalar
+outputs/            : Olusturulan PDF/Excel raporlar
+dist/app.exe        : Derlenmiş standalone calistiriabilir
+
+==========================================================
+KURULUM VE CALISTIRMA
+==========================================================
+
+Gereksinimler:
+- Python 3.10 veya uzeri
+
+Adimlar:
+1. pip install -r requirements.txt
+2. py run.py
+
+Uygulama basladiktan sonra tarayici otomatik olarak http://localhost:8000 adresini acar.
+
+Alternatif: dist/ klasorudeki app.exe dosyasini calistirabilirsiniz.
+Python kurulumuna gerek yoktur.
+
+==========================================================
+VERITABANI
+==========================================================
+
+SQLite tabanli invoices.db dosyasi kullanilmaktadir.
+Invoice tablosu alanlari:
+
+id              : Otomatik artan birincil anahtar
+invoice_date    : Fatura tarihi
+invoice_number  : Fatura numarasi
+vkn             : VKN / TCKN
+company_name    : Firma adi
+vat_rate        : KDV orani (%)
+base_amount     : Matrah
+vat_amount      : KDV tutari
+total_amount    : Genel toplam
+expense_account : Gider hesabi (ornek: 770)
+vat_account     : KDV hesabi (ornek: 191)
+vendor_account  : Satici hesabi (ornek: 320)
+
+==========================================================
+UYGULAMA SEKMELERI
+==========================================================
+
+Yeni Fatura Yukle  : PDF yukleme, otomatik veri cikarimi, dogrulama ve muhasebellestirme
+Gecmis Islemler    : Kayitli tum faturalar, toplu secim ve rapor uretimi
+Yapay Zeka Kurallari: Firma-hesap eslestirme kurallari yonetimi
+
+==========================================================
+KIMLIK DOGRULAMA VE GUVENLIK
+==========================================================
+
+Uygulama, oturum tabanli bir kimlik dogrulama sistemi icerir:
+
+- Kullanici giris bilgileri backend tarafinda SHA-256 hash ile dogrulanir.
+- Basarili giriste rastgele uretilen 64 karakterlik bir token doner.
+- Tum API istekleri Authorization: Bearer header ile korunur.
+- Yetkisiz erisim denemelerinde HTTP 401 hatasi doner.
+- Oturum bilgisi tarayicinin SessionStorage alaninda tutulur (sekme kapaninca silinir).
+
+Varsayilan giris bilgileri:
+  Kullanici Adi : admin
+  Sifre         : admin123
+
+==========================================================
+LISANS
+==========================================================
+
+Bu proje Kocaeli Universitesi Iktisatta Bilgisayar Uygulamalari dersi
+kapsaminda akademik amaclarla gelistirilmistir.

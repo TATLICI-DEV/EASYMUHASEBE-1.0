@@ -1,0 +1,12 @@
+__pycache__/
+build/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.vscode/
+.idea/
+.venv/
+venv/
+dist/debug_log.txt
+dist/log.txt
